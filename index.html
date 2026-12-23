@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="A GitHub Actions template that builds Fabric and some Quilt Minecraft mods and publishes the resulting JAR as an artifact."
+    >
+    <meta name="theme-color" content="#101812">
+    <title>Auto Mod Builder - Build your mod automatically</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #101812;
+        --surface: #17231b;
+        --surface-raised: #1d2b21;
+        --text: #f2f5ef;
+        --muted: #a7b5a8;
+        --green: #b6f36b;
+        --green-dark: #273c1c;
+        --line: #304033;
+        --max-width: 1120px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 50% -20%, #29402d 0, transparent 56%),
+          var(--bg);
+        color: var(--text);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.6;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .wrap {
+        width: min(var(--max-width), calc(100% - 40px));
+        margin-inline: auto;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 76px;
+        border-bottom: 1px solid rgb(255 255 255 / 8%);
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 750;
+        letter-spacing: -0.03em;
+        text-decoration: none;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border-radius: 10px;
+        background: var(--green);
+        color: #17210f;
+        font-size: 19px;
+      }
+
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      nav a {
+        text-decoration: none;
+      }
+
+      nav a:hover,
+      .text-link:hover {
+        color: var(--green);
+      }
+
+      .hero {
+        max-width: 850px;
+        margin: 0 auto;
+        padding: 104px 0 88px;
+        text-align: center;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 22px;
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 750;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+
+      .eyebrow::before {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--green);
+        content: "";
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        max-width: 800px;
+        margin: 0 auto 20px;
+        font-size: clamp(42px, 7vw, 76px);
+        letter-spacing: -0.065em;
+        line-height: 1.04;
+      }
+
+      h1 span {
+        color: var(--green);
+      }
+
+      .hero-copy {
+        max-width: 610px;
+        margin: 0 auto;
+        color: var(--muted);
+        font-size: clamp(16px, 2vw, 19px);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 32px;
+      }
+
+      .button {
+        display: inline-flex;
+        min-height: 48px;
+        align-items: center;
+        justify-content: center;
+        padding: 0 20px;
+        border: 1px solid transparent;
+        border-radius: 9px;
+        background: var(--green);
+        color: #15200e;
+        font-size: 14px;
+        font-weight: 750;
+        text-decoration: none;
+        transition: transform 160ms ease, background 160ms ease;
+      }
+
+      .button:hover {
+        transform: translateY(-2px);
+        background: #c9ff88;
+      }
+
+      .button.secondary {
+        border-color: var(--line);
+        background: rgb(255 255 255 / 4%);
+        color: var(--text);
+      }
+
+      .button.secondary:hover {
+        background: rgb(255 255 255 / 8%);
+      }
+
+      .terminal {
+        max-width: 670px;
+        margin: 56px auto 0;
+        overflow: hidden;
+        border: 1px solid #354539;
+        border-radius: 13px;
+        background: #101611;
+        text-align: left;
+        box-shadow: 0 24px 80px rgb(0 0 0 / 24%);
+      }
+
+      .terminal-bar {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 13px 16px;
+        border-bottom: 1px solid rgb(255 255 255 / 8%);
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #536151;
+      }
+
+      .terminal-title {
+        margin-left: 6px;
+        color: #8f9d90;
+        font-size: 12px;
+      }
+
+      .terminal-body {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 14px;
+        align-items: center;
+        padding: 22px;
+      }
+
+      .terminal-body code {
+        color: #dce8d9;
+        font-family: "SFMono-Regular", Consolas, monospace;
+        font-size: 13px;
+      }
+
+      .terminal-body strong {
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      section {
+        padding: 70px 0;
+      }
+
+      .section-heading {
+        max-width: 640px;
+        margin-bottom: 34px;
+      }
+
+      .section-heading h2 {
+        margin-bottom: 10px;
+        font-size: clamp(28px, 4vw, 40px);
+        letter-spacing: -0.045em;
+        line-height: 1.15;
+      }
+
+      .section-heading p {
+        margin-bottom: 0;
+        color: var(--muted);
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+
+      .card {
+        min-height: 190px;
+        padding: 23px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: linear-gradient(145deg, rgb(255 255 255 / 4%), transparent 75%), var(--surface);
+      }
+
+      .card-icon {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        margin-bottom: 22px;
+        place-items: center;
+        border-radius: 10px;
+        background: var(--green-dark);
+        color: var(--green);
+        font-weight: 800;
+      }
+
+      .card h3 {
+        margin-bottom: 7px;
+        font-size: 17px;
+      }
+
+      .card p {
+        margin-bottom: 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .steps-section {
+        border-block: 1px solid rgb(255 255 255 / 7%);
+        background: rgb(255 255 255 / 2%);
+      }
+
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 34px;
+      }
+
+      .step-number {
+        display: inline-grid;
+        width: 32px;
+        height: 32px;
+        margin-bottom: 14px;
+        place-items: center;
+        border: 1px solid #536a4c;
+        border-radius: 50%;
+        color: var(--green);
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .step h3 {
+        margin-bottom: 8px;
+        font-size: 17px;
+      }
+
+      .step p {
+        margin-bottom: 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .requirements {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 22px;
+      }
+
+      .tag {
+        padding: 7px 11px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: var(--surface);
+        color: #d3ded2;
+        font-family: "SFMono-Regular", Consolas, monospace;
+        font-size: 12px;
+      }
+
+      .support-note {
+        margin-top: 24px;
+        padding: 17px 19px;
+        border-left: 3px solid var(--green);
+        background: var(--surface);
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .support-note strong {
+        color: var(--text);
+      }
+
+      .closing {
+        padding: 74px 20px;
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        background:
+          radial-gradient(ellipse at 50% 0, rgb(182 243 107 / 12%), transparent 66%),
+          var(--surface);
+        text-align: center;
+      }
+
+      .closing h2 {
+        margin-bottom: 10px;
+        font-size: clamp(28px, 4vw, 42px);
+        letter-spacing: -0.05em;
+      }
+
+      .closing p {
+        max-width: 510px;
+        margin: 0 auto;
+        color: var(--muted);
+      }
+
+      .closing .actions {
+        margin-top: 24px;
+      }
+
+      footer {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 26px 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      footer a {
+        text-decoration-color: #687768;
+        text-underline-offset: 3px;
+      }
+
+      .text-link {
+        color: var(--text);
+      }
+
+      @media (max-width: 720px) {
+        .hero {
+          padding: 76px 0 60px;
+        }
+
+        .cards,
+        .steps {
+          grid-template-columns: 1fr;
+        }
+
+        .card {
+          min-height: auto;
+        }
+
+        .card-icon {
+          margin-bottom: 16px;
+        }
+
+        section {
+          padding: 54px 0;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .wrap {
+          width: min(100% - 28px, var(--max-width));
+        }
+
+        nav {
+          gap: 15px;
+          font-size: 12px;
+        }
+
+        nav a:first-child {
+          display: none;
+        }
+
+        .terminal-body {
+          grid-template-columns: 1fr;
+          gap: 7px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="wrap topbar">
+      <a class="brand" href="#" aria-label="Auto Mod Builder home">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span>Auto Mod Builder</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="https://github.com/beirdkhitaek-dot/AutoModBuilder">GitHub &gt;</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="wrap">
+        <section class="hero" aria-labelledby="hero-title">
+          <p class="eyebrow">A ready-to-use GitHub Actions template</p>
+          <h1 id="hero-title">Build your Minecraft mod. <span>Automatically.</span></h1>
+          <p class="hero-copy">
+            Push your Fabric project to GitHub and let Actions compile it for you.
+            Download the finished JAR from the workflow artifacts.
+          </p>
+          <div class="actions">
+            <a class="button" href="https://github.com/beirdkhitaek-dot/AutoModBuilder/generate">
+              Use this template <span aria-hidden="true">&nbsp;&gt;</span>
+            </a>
+            <a class="button secondary" href="README.md">Read the setup guide</a>
+          </div>
+          <div class="terminal" aria-label="Example successful build">
+            <div class="terminal-bar" aria-hidden="true">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              <span class="terminal-title">GitHub Actions | build</span>
+            </div>
+            <div class="terminal-body">
+              <code>./gradlew build --no-daemon</code>
+              <strong>Build artifact ready</strong>
+            </div>
+          </div>
+        </section>
+
+        <section id="features" aria-labelledby="features-title">
+          <div class="section-heading">
+            <p class="eyebrow">Less setup, more making</p>
+            <h2 id="features-title">A simple build pipeline for your mod</h2>
+            <p>Start from the template, push your project, and get a clear result from every build.</p>
+          </div>
+          <div class="cards">
+            <article class="card">
+              <span class="card-icon" aria-hidden="true">+</span>
+              <h3>Build on every push</h3>
+              <p>GitHub Actions runs the Gradle build when you push to the main or master branch.</p>
+            </article>
+            <article class="card">
+              <span class="card-icon" aria-hidden="true">?</span>
+              <h3>Detect project details</h3>
+              <p>Best-effort Minecraft version and loader detection helps make build runs easier to understand.</p>
+            </article>
+            <article class="card">
+              <span class="card-icon" aria-hidden="true">JAR</span>
+              <h3>Download the JAR</h3>
+              <p>Built JARs are uploaded as workflow artifacts, ready to download from the Actions run.</p>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <section id="how-it-works" class="steps-section" aria-labelledby="steps-title">
+        <div class="wrap">
+          <div class="section-heading">
+            <p class="eyebrow">Get started</p>
+            <h2 id="steps-title">From template to artifact in three steps</h2>
+            <p>No custom build server to maintain. Your project builds in GitHub Actions.</p>
+          </div>
+          <div class="steps">
+            <article class="step">
+              <span class="step-number">1</span>
+              <h3>Create your repository</h3>
+              <p>Choose &quot;Use this template&quot; and create a repository for your mod.</p>
+            </article>
+            <article class="step">
+              <span class="step-number">2</span>
+              <h3>Add your mod source</h3>
+              <p>Replace the example folder or add your Fabric project files at the repository root.</p>
+            </article>
+            <article class="step">
+              <span class="step-number">3</span>
+              <h3>Push and download</h3>
+              <p>Open the Actions run and download the JAR from its Artifacts section.</p>
+            </article>
+          </div>
+          <div class="requirements" aria-label="Recommended project files">
+            <span class="tag">build.gradle</span>
+            <span class="tag">gradle.properties</span>
+            <span class="tag">src/main/resources/fabric.mod.json</span>
+            <span class="tag">gradlew (recommended)</span>
+          </div>
+          <p class="support-note">
+            <strong>Compatibility:</strong> Fabric Loom is supported; Quilt support is partial.
+            Forge and NeoForge are not supported. A Minecraft version can be entered when manually
+            starting the workflow.
+          </p>
+        </div>
+      </section>
+
+      <div class="wrap">
+        <section aria-labelledby="closing-title">
+          <div class="closing">
+            <p class="eyebrow">Your next build starts here</p>
+            <h2 id="closing-title">Spend less time setting up CI.</h2>
+            <p>Use the template, add your source, and let GitHub Actions handle the build.</p>
+            <div class="actions">
+              <a class="button" href="https://github.com/beirdkhitaek-dot/AutoModBuilder/generate">
+                Get started <span aria-hidden="true">&nbsp;&gt;</span>
+              </a>
+              <a class="button secondary" href="https://github.com/beirdkhitaek-dot/AutoModBuilder/actions">
+                View workflow
+              </a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="wrap">
+      <span>Auto Mod Builder | MIT License</span>
+      <a class="text-link" href="https://github.com/beirdkhitaek-dot/AutoModBuilder">View source on GitHub &gt;</a>
+    </footer>
+  </body>
+</html>

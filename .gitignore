@@ -1,0 +1,19 @@
+# Gradle
+.gradle/
+build/
+out/
+bin/
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+.DS_Store
+
+# Local
+*.log
+run/
+runs/
