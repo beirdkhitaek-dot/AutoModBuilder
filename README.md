@@ -63,7 +63,8 @@ The included [render.yaml](render.yaml) describes a Node web service. To deploy:
    - `GITHUB_APP_ID`: `6355428` (the numeric ID you provided)
    - `GITHUB_APP_PRIVATE_KEY`: the private key generated for the GitHub App
    - `SESSION_SECRET`: a fresh random secret of at least 32 bytes
-5. In GitHub App settings, make sure the callback URL exactly matches the deployed service URL.
+5. In GitHub App settings, update the Homepage URL to the Render service URL and set the callback
+   URL to `https://YOUR-SERVICE.onrender.com/api/auth/callback`.
 6. Open the website, sign in with GitHub, and upload a Gradle mod ZIP or choose its source folder.
 
 GitHub sign-in is used only to identify the visitor; the visitor's OAuth token is not stored in the
