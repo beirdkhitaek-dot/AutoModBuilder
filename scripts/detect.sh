@@ -1,57 +1,65 @@
-#!/bin/bash
-set -e
-
-echo "=== Auto detecting Fabric/Quilt/Forge project ==="
+#!/usr/bin/env bash
+set -euo pipefail
 
 MC_VERSION=""
 LOADER="unknown"
-HAS_LOOM="false"
 
-# Look for fabric.mod.json
 if [ -f src/main/resources/fabric.mod.json ]; then
-  echo "Found fabric.mod.json"
   LOADER="fabric"
-  # Try to extract minecraft version from depends
   if command -v jq >/dev/null 2>&1; then
-    MC_VERSION=$(jq -r '.depends.minecraft // empty' src/main/resources/fabric.mod.json | head -1 | tr -d '~^>=<')
+    MC_VERSION=$(jq -r '.depends.minecraft // empty' src/main/resources/fabric.mod.json |
+      head -n 1 | grep -oE '[0-9]+(\.[0-9]+)+' | head -n 1 || true)
   fi
 fi
 
-# Look for quilt.mod.json
 if [ -f src/main/resources/quilt.mod.json ]; then
-  echo "Found quilt.mod.json"
   LOADER="quilt"
 fi
 
-# Look for gradle.properties
+if [ -f src/main/resources/META-INF/neoforge.mods.toml ]; then
+  LOADER="neoforge"
+elif [ -f src/main/resources/META-INF/mods.toml ]; then
+  LOADER="forge"
+fi
+
 if [ -f gradle.properties ]; then
-  echo "Found gradle.properties"
-  PROP_MC=$(grep -E '^minecraft_version=' gradle.properties | cut -d= -f2 | tr -d '[:space:]' || true)
+  PROP_MC=$(sed -nE 's/^[[:space:]]*minecraft_version[[:space:]]*=[[:space:]]*([^[:space:]#]+).*$/\1/p' gradle.properties |
+    head -n 1 | tr -d '\r')
   if [ -n "$PROP_MC" ]; then
-    MC_VERSION="$PROP_MC"
-  fi
-  if grep -q 'fabric-loom\|loom' build.gradle build.gradle.kts 2>/dev/null; then
-    HAS_LOOM="true"
-    LOADER="fabric"
+    MC_VERSION=$(printf '%s' "$PROP_MC" | grep -oE '[0-9]+(\.[0-9]+)+' | head -n 1 || true)
   fi
 fi
 
-# Fallback: look inside build.gradle
-if [ -z "$MC_VERSION" ] && [ -f build.gradle ]; then
-  MC_VERSION=$(grep -oE 'minecraft[_-]version\s*=\s*["'\'']?[0-9.]+' build.gradle | head -1 | grep -oE '[0-9.]+' || true)
-fi
-
-# Final fallback
 if [ -z "$MC_VERSION" ]; then
-  MC_VERSION="1.21.1"
-  echo "Could not detect Minecraft version, defaulting to $MC_VERSION"
+  for build_file in build.gradle build.gradle.kts; do
+    if [ -f "$build_file" ]; then
+      MC_VERSION=$(grep -oE 'minecraft[_-]version[[:space:]]*=[[:space:]]*["'\'']?[0-9]+(\.[0-9]+)+' "$build_file" |
+        grep -oE '[0-9]+(\.[0-9]+)+' | head -n 1 || true)
+      [ -n "$MC_VERSION" ] && break
+    fi
+  done
 fi
 
-echo "Detected Minecraft : $MC_VERSION"
-echo "Detected Loader    : $LOADER"
-echo "Has Loom           : $HAS_LOOM"
+JAVA_VERSION=21
+if [[ "$MC_VERSION" =~ ^1\.([0-9]+) ]]; then
+  minor="${BASH_REMATCH[1]}"
+  if (( minor <= 16 )); then
+    JAVA_VERSION=8
+  elif (( minor == 17 )); then
+    JAVA_VERSION=16
+  elif (( minor <= 20 )) && [[ "$MC_VERSION" != 1.20.5* && "$MC_VERSION" != 1.20.6* ]]; then
+    JAVA_VERSION=17
+  fi
+fi
 
-# Export for GitHub Actions
-echo "mc_version=$MC_VERSION" >> $GITHUB_OUTPUT
-echo "loader=$LOADER" >> $GITHUB_OUTPUT
-echo "has_loom=$HAS_LOOM" >> $GITHUB_OUTPUT
+echo "Detected Minecraft : ${MC_VERSION:-unknown}"
+echo "Detected Loader    : $LOADER"
+echo "Selected Java      : $JAVA_VERSION"
+
+if [ -n "${GITHUB_OUTPUT:-}" ]; then
+  {
+    echo "mc_version=${MC_VERSION:-unknown}"
+    echo "loader=$LOADER"
+    echo "java_version=$JAVA_VERSION"
+  } >> "$GITHUB_OUTPUT"
+fi

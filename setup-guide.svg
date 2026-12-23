@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="2420" viewBox="0 0 1200 2420" role="img" aria-labelledby="title description">
+  <title id="title">Auto Mod Builder Render and GitHub setup guide</title>
+  <desc id="description">Five steps to deploy the Auto Mod Builder website using a separate private GitHub Actions workspace.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101a2b"/>
+      <stop offset="1" stop-color="#090e18"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b6f36b"/>
+      <stop offset="1" stop-color="#76d6a0"/>
+    </linearGradient>
+    <style>
+      .sans { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .muted { fill: #a7b3c5; }
+      .white { fill: #f4f7fb; }
+      .green { fill: #b6f36b; }
+      .card { fill: #141f31; stroke: #2b3a50; stroke-width: 2; }
+      .subcard { fill: #0e1725; stroke: #2b3a50; stroke-width: 1.5; }
+      .body { font-size: 24px; }
+      .small { font-size: 20px; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="2420" fill="url(#background)"/>
+  <circle cx="1060" cy="90" r="220" fill="#b6f36b" opacity=".045"/>
+  <circle cx="60" cy="2320" r="260" fill="#76d6a0" opacity=".035"/>
+
+  <g class="sans">
+    <rect x="64" y="52" width="352" height="44" rx="22" fill="#223226" stroke="#456342"/>
+    <text x="88" y="82" class="green" font-size="19" font-weight="750" letter-spacing="2">DEPLOYMENT CHECKLIST</text>
+
+    <text x="64" y="164" class="white" font-size="58" font-weight="800">Use your private repo.</text>
+    <text x="64" y="230" class="green" font-size="58" font-weight="800">No second repo needed.</text>
+    <text x="66" y="278" class="muted" font-size="25">Render + GitHub App | Workspace: choose a private repository</text>
+
+    <rect x="64" y="310" width="1072" height="82" rx="16" fill="#33271d" stroke="#80613a" stroke-width="2"/>
+    <circle cx="103" cy="351" r="17" fill="#ffcc72"/>
+    <text x="97" y="359" fill="#33271d" font-size="23" font-weight="900">!</text>
+    <text x="137" y="345" fill="#ffdfaa" font-size="22" font-weight="700">Keep the workspace repository PRIVATE.</text>
+    <text x="137" y="373" fill="#ddc9aa" font-size="18">The service owner and GitHub can access uploaded source while it builds.</text>
+
+    <g transform="translate(0 420)">
+      <rect x="64" y="0" width="1072" height="286" rx="20" class="card"/>
+      <circle cx="112" cy="52" r="27" fill="url(#accent)"/>
+      <text x="104" y="61" fill="#101a20" font-size="24" font-weight="850">1</text>
+      <text x="158" y="60" class="white" font-size="30" font-weight="750">Check your existing repository</text>
+      <text x="98" y="111" class="body muted">Choose a private repository for temporary uploaded-source branches.</text>
+      <text x="98" y="151" class="body muted">AutoModBuilder is public; AutoModBuilder3 is currently public and empty.</text>
+      <text x="98" y="183" class="body muted">Make AutoModBuilder3 private and add <tspan class="mono green">.github/workflows/build.yml</tspan>.</text>
+      <rect x="98" y="212" width="1004" height="48" rx="10" class="subcard"/>
+      <text x="116" y="243" class="green small" font-weight="700">If this repository is public, stop: uploaded source branches would be public too.</text>
+    </g>
+
+    <g transform="translate(0 730)">
+      <rect x="64" y="0" width="1072" height="386" rx="20" class="card"/>
+      <circle cx="112" cy="52" r="27" fill="url(#accent)"/>
+      <text x="104" y="61" fill="#101a20" font-size="24" font-weight="850">2</text>
+      <text x="158" y="60" class="white" font-size="30" font-weight="750">Create a GitHub App</text>
+      <text x="98" y="111" class="body muted">GitHub Settings &gt; Developer settings &gt; GitHub Apps &gt; New App</text>
+      <text x="98" y="151" class="body muted">Enable user authorization. Set permissions:</text>
+      <rect x="98" y="171" width="480" height="54" rx="10" class="subcard"/>
+      <text x="119" y="206" class="white body" font-weight="700">Contents: Read and write</text>
+      <rect x="592" y="171" width="510" height="54" rx="10" class="subcard"/>
+      <text x="613" y="206" class="white body" font-weight="700">Actions: Read and write</text>
+      <text x="98" y="262" class="body muted">Record the numeric App ID, Client ID and Client Secret.</text>
+      <text x="98" y="300" class="body muted">Generate a private key; keep the PEM file safe for Render.</text>
+      <text x="98" y="347" class="green small" font-weight="700">Do not install this App on all your repositories.</text>
+    </g>
+
+    <g transform="translate(0 1141)">
+      <rect x="64" y="0" width="1072" height="218" rx="20" class="card"/>
+      <circle cx="112" cy="52" r="27" fill="url(#accent)"/>
+      <text x="104" y="61" fill="#101a20" font-size="24" font-weight="850">3</text>
+      <text x="158" y="60" class="white" font-size="30" font-weight="750">Install the App on this repo only</text>
+      <text x="98" y="112" class="body muted">Choose your private workspace as the only repository.</text>
+      <text x="98" y="151" class="body muted">Website visitors sign in with GitHub, but receive no repository access.</text>
+      <text x="98" y="189" class="green small" font-weight="700">The server limits its installation token to this one repository.</text>
+    </g>
+
+    <g transform="translate(0 1398)">
+      <rect x="64" y="0" width="1072" height="536" rx="20" class="card"/>
+      <circle cx="112" cy="52" r="27" fill="url(#accent)"/>
+      <text x="104" y="61" fill="#101a20" font-size="24" font-weight="850">4</text>
+      <text x="158" y="60" class="white" font-size="30" font-weight="750">Deploy the Blueprint on Render</text>
+      <text x="98" y="111" class="body muted">Render &gt; New &gt; Blueprint. Connect the AutoModBuilder code repository.</text>
+      <text x="98" y="151" class="body muted">Enter these environment values in the service settings:</text>
+
+      <rect x="98" y="173" width="1004" height="292" rx="12" class="subcard"/>
+      <text x="120" y="211" class="mono green" font-size="20">GITHUB_WORKSPACE_OWNER=beirdkhitaek-dot</text>
+      <text x="120" y="247" class="mono green" font-size="20">GITHUB_WORKSPACE_REPOSITORY=AutoModBuilder3</text>
+      <text x="120" y="283" class="mono green" font-size="20">GITHUB_APP_ID=your numeric App ID</text>
+      <text x="120" y="319" class="mono green" font-size="20">GITHUB_APP_CLIENT_ID=your Client ID</text>
+      <text x="120" y="355" class="mono green" font-size="20">GITHUB_APP_CLIENT_SECRET=your Client Secret</text>
+      <text x="120" y="391" class="mono green" font-size="20">GITHUB_APP_PRIVATE_KEY=paste the full PEM private key</text>
+      <text x="120" y="427" class="mono green" font-size="20">SESSION_SECRET=random secret, at least 32 bytes</text>
+
+      <text x="98" y="502" class="small" fill="#ffdfaa" font-weight="750">Put secrets in Render only. Never send them in chat or commit them.</text>
+    </g>
+
+    <g transform="translate(0 1974)">
+      <rect x="64" y="0" width="1072" height="236" rx="20" class="card"/>
+      <circle cx="112" cy="52" r="27" fill="url(#accent)"/>
+      <text x="104" y="61" fill="#101a20" font-size="24" font-weight="850">5</text>
+      <text x="158" y="60" class="white" font-size="30" font-weight="750">Set the URL, then test</text>
+      <text x="98" y="111" class="body muted">Set PUBLIC_ORIGIN to your Render URL, e.g. https://your-service.onrender.com</text>
+      <text x="98" y="151" class="body muted">GitHub App callback: https://your-service.onrender.com/api/auth/callback</text>
+      <text x="98" y="191" class="body muted">Save/redeploy. Sign in, upload a Gradle mod ZIP, and try a build.</text>
+    </g>
+
+    <rect x="64" y="2240" width="1072" height="124" rx="18" fill="#17283a" stroke="#38516b" stroke-width="2"/>
+    <text x="92" y="2282" class="green" font-size="21" font-weight="800">PRIVACY + COST</text>
+    <text x="92" y="2316" class="white small">You can see uploaded source in your private repo. Visitors cannot browse the repo or each other's builds.</text>
+    <text x="92" y="2345" class="muted small">Builds use your GitHub Actions quota. Current limit: 3 builds per signed-in account per hour.</text>
+  </g>
+</svg>

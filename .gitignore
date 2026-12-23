@@ -17,3 +17,8 @@ bin/
 *.log
 run/
 runs/
+
+# Node
+server/node_modules/
+.env
+.env.*

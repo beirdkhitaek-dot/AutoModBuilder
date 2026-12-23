@@ -1,51 +1,63 @@
-name: Auto Build Fabric Mod
+name: Build Minecraft Mod
+run-name: Auto Mod Build ${{ inputs.build_id }}
 
 on:
-  push:
-    branches: [ main, master ]
-  pull_request:
-  workflow_dispatch:   # Allows manual "Run workflow" button
+  workflow_dispatch:
     inputs:
+      build_id:
+        description: Internal build identifier
+        required: true
+        type: string
+      source_branch:
+        description: Temporary branch containing uploaded source
+        required: true
+        type: string
       minecraft_version:
-        description: 'Override Minecraft version (leave empty for auto)'
+        description: Minecraft version override (optional)
         required: false
-        default: ''
+        type: string
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-
+    timeout-minutes: 45
     steps:
-      - name: Checkout
+      - name: Check out trusted workflow
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
-      - name: Set up JDK 21
+      - name: Check out uploaded source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_branch }}
+          path: project
+          persist-credentials: false
+
+      - name: Detect mod project
+        id: detect
+        working-directory: project
+        run: bash "$GITHUB_WORKSPACE/scripts/detect.sh"
+
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '21'
-          cache: 'gradle'
-
-      - name: Detect project
-        id: detect
-        run: |
-          chmod +x scripts/detect.sh
-          scripts/detect.sh
-
-      - name: Show detection results
-        run: |
-          echo "Minecraft version : ${{ steps.detect.outputs.mc_version }}"
-          echo "Loader            : ${{ steps.detect.outputs.loader }}"
-          echo "Has Loom          : ${{ steps.detect.outputs.has_loom }}"
+          distribution: temurin
+          java-version: ${{ steps.detect.outputs.java_version }}
+          cache: gradle
 
       - name: Make Gradle wrapper executable
+        working-directory: project
         run: |
           if [ -f gradlew ]; then
             chmod +x gradlew
           fi
 
-      - name: Build with Gradle
+      - name: Build mod
+        working-directory: project
         env:
           MC_VERSION_OVERRIDE: ${{ inputs.minecraft_version }}
         run: |
@@ -54,30 +66,35 @@ jobs:
           build_args=(build --no-daemon --stacktrace)
           if [ -n "$MC_VERSION_OVERRIDE" ]; then
             build_args+=("-Pminecraft_version=$MC_VERSION_OVERRIDE")
-            echo "Using Minecraft version override: $MC_VERSION_OVERRIDE"
           fi
 
           if [ -f gradlew ]; then
             ./gradlew "${build_args[@]}"
           elif command -v gradle >/dev/null 2>&1; then
-            echo "No gradlew found - using system Gradle"
             gradle "${build_args[@]}"
           else
             echo "::error::No Gradle wrapper or system Gradle installation found."
             exit 1
           fi
 
-      - name: Upload built jars
+      - name: Upload mod JARs
         uses: actions/upload-artifact@v4
         with:
-          name: mod-jars
-          path: |
-            build/libs/*.jar
-            **/build/libs/*.jar
-          if-no-files-found: warn
+          name: minecraft-mod-${{ github.run_number }}
+          path: project/**/build/libs/*.jar
+          if-no-files-found: error
           retention-days: 14
 
-      - name: Summary
+      - name: Write build summary
+        if: always()
         run: |
-          echo "### Build finished" >> $GITHUB_STEP_SUMMARY
-          echo "Check the **Artifacts** section above to download the jar." >> $GITHUB_STEP_SUMMARY
+          {
+            echo "## Minecraft mod build"
+            echo ""
+            echo "- Loader: ${{ steps.detect.outputs.loader || 'unknown' }}"
+            echo "- Minecraft: ${{ steps.detect.outputs.mc_version || 'unknown' }}"
+            echo "- Java: ${{ steps.detect.outputs.java_version || 'unknown' }}"
+            echo "- Result: ${{ job.status }}"
+            echo ""
+            echo "Download successful JARs from this run's Artifacts section."
+          } >> "$GITHUB_STEP_SUMMARY"
